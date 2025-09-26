@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .loader {
+            border-top-color: #2dd4bf; /* teal-400 */
+            -webkit-animation: spin 1s linear infinite;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        .progress-bar {
+            animation: progress-animation 2s ease-out forwards;
+        }
+        @keyframes progress-animation {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+    </style>
+    <script>
+        // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+        } else {
+          document.documentElement.classList.remove('dark')
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 transition-colors duration-300">
+
+    <!-- App Container -->
+    <div id="app-container" class="min-h-screen">
+
+        <!-- Header -->
+        <header class="bg-white dark:bg-gray-800 shadow-md sticky top-0 z-40">
+            <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-user-check text-2xl text-teal-500 dark:text-teal-400"></i>
+                    <h1 class="text-xl font-bold">Smart Attendance</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle-btn" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <i id="theme-icon" class="fas"></i>
+                    </button>
+                    <button id="logout-btn" class="hidden bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded-lg transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto p-4 md:p-6">
+            <!-- Login/Registration View -->
+            <div id="auth-view">
+                <div class="max-w-md mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-lg p-8 mt-10">
+                    <h2 id="auth-title" class="text-2xl font-bold text-center mb-6">Login</h2>
+                    <div id="auth-form-container">
+                        <!-- Login Form -->
+                        <form id="login-form" class="space-y-4">
+                            <div>
+                                <label for="login-email" class="block text-sm font-medium mb-1">Email</label>
+                                <input type="email" id="login-email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label for="login-password" class="block text-sm font-medium mb-1">Password</label>
+                                <input type="password" id="login-password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <button type="submit" class="w-full bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white font-bold py-2 px-4 rounded-lg transition-colors">Login</button>
+                        </form>
+                        <!-- Registration Form -->
+                        <form id="register-form" class="hidden space-y-4">
+                             <div>
+                                <label for="register-name" class="block text-sm font-medium mb-1">Full Name</label>
+                                <input type="text" id="register-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label for="register-email" class="block text-sm font-medium mb-1">Email</label>
+                                <input type="email" id="register-email" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label for="register-password" class="block text-sm font-medium mb-1">Password</label>
+                                <input type="password" id="register-password" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            </div>
+                            <div>
+                                <label for="register-role" class="block text-sm font-medium mb-1">Role</label>
+                                <select id="register-role" class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option value="student">Student</option>
+                                    <option value="faculty">Faculty</option>
+                                </select>
+                            </div>
+                            <div id="student-details-div">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="register-course" class="block text-sm font-medium mb-1">Course</label>
+                                        <select id="register-course" class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                            <option>B.Tech</option>
+                                            <option>MBA</option>
+                                            <option>BBA</option>
+                                            <option>BCA</option>
+                                            <option>B.Pharma</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="register-semester" class="block text-sm font-medium mb-1">Semester</label>
+                                        <select id="register-semester" class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                            <option>1</option> <option>2</option> <option>3</option> <option>4</option> <option>5</option> <option>6</option> <option>7</option> <option>8</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="register-photo-div">
+                                <label class="block text-sm font-medium mb-1">Registration Photo</label>
+                                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-md">
+                                    <div class="space-y-1 text-center">
+                                         <img id="register-photo-preview" src="" class="hidden mx-auto h-24 w-24 rounded-full mb-4">
+                                        <div class="flex text-sm text-gray-600 dark:text-gray-400">
+                                            <button type="button" id="capture-register-photo-btn" class="relative cursor-pointer bg-white dark:bg-gray-700 rounded-md font-medium text-teal-600 dark:text-teal-400 hover:text-teal-500 focus-within-outline-none">
+                                                <span>Capture Photo</span>
+                                            </button>
+                                        </div>
+                                        <p class="text-xs">This photo will be used for face verification.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg transition-colors">Register</button>
+                        </form>
+                    </div>
+                    <p class="text-center text-sm mt-6">
+                        <a href="#" id="auth-toggle-link" class="font-medium text-teal-600 dark:text-teal-400 hover:underline">Don't have an account? Register</a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Student View -->
+            <div id="student-view" class="hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left Column: Mark Attendance -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                             <h3 class="text-xl font-bold mb-4">Mark Attendance</h3>
+                             <div class="space-y-4">
+                                <select id="student-course-select" class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    <option>Select a lecture to mark attendance</option>
+                                </select>
+                                <div id="location-status" class="text-sm p-3 rounded-lg text-center"></div>
+                                <button id="mark-attendance-btn" class="w-full bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white font-bold py-3 px-4 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2">
+                                    <i class="fas fa-camera"></i>
+                                    <span>Mark Attendance</span>
+                                </button>
+                             </div>
+                        </div>
+                         <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                             <h3 class="text-xl font-bold mb-2">Overall Attendance</h3>
+                             <div class="flex items-center justify-center space-x-4">
+                                <div id="student-overall-chart" class="w-32 h-32 relative">
+                                    <svg class="w-full h-full" viewBox="0 0 36 36">
+                                        <path class="text-gray-200 dark:text-gray-700" stroke="currentColor" stroke-width="3.8" fill="none"
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                        <path id="student-progress-circle" class="text-green-500" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" fill="none"
+                                            stroke-dasharray="0, 100"
+                                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    </svg>
+                                    <div id="student-overall-percentage" class="absolute inset-0 flex items-center justify-center text-2xl font-bold">0%</div>
+                                </div>
+                                <div class="text-center">
+                                    <p id="student-attended-lectures" class="text-2xl font-bold">0</p>
+                                    <p class="text-gray-500">Attended</p>
+                                    <p id="student-total-lectures" class="text-2xl font-bold mt-2">0</p>
+                                    <p class="text-gray-500">Total</p>
+                                </div>
+                            </div>
+                         </div>
+                    </div>
+                    <!-- Right Column: Subject-wise Attendance -->
+                    <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold mb-4">Subject-wise Attendance</h3>
+                        <div id="student-subject-attendance-list" class="space-y-4 max-h-[60vh] overflow-y-auto no-scrollbar">
+                            <!-- Subject cards will be injected here -->
+                            <p class="text-gray-500 text-center">No subjects found.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Faculty View -->
+            <div id="faculty-view" class="hidden">
+                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Left Column: Create & Manage Lectures -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                             <h3 class="text-xl font-bold mb-4">Create New Lecture</h3>
+                             <form id="create-lecture-form" class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="lecture-course" class="block text-sm font-medium mb-1">Course</label>
+                                        <select id="lecture-course" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                            <option>B.Tech</option>
+                                            <option>MBA</option>
+                                            <option>BBA</option>
+                                            <option>BCA</option>
+                                            <option>B.Pharma</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="lecture-semester" class="block text-sm font-medium mb-1">Semester</label>
+                                        <select id="lecture-semester" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                            <option>1</option> <option>2</option> <option>3</option> <option>4</option> <option>5</option> <option>6</option> <option>7</option> <option>8</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="lecture-date" class="block text-sm font-medium mb-1">Date</label>
+                                        <input type="date" id="lecture-date" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                     <div>
+                                        <label for="lecture-time" class="block text-sm font-medium mb-1">Time</label>
+                                        <input type="time" id="lecture-time" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="lecture-name" class="block text-sm font-medium mb-1">Subject Name</label>
+                                    <input type="text" id="lecture-name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="e.g., Data Structures">
+                                </div>
+                                <div>
+                                    <label for="lecture-topic" class="block text-sm font-medium mb-1">Lecture Topic (for AI)</label>
+                                    <input type="text" id="lecture-topic" class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500" placeholder="e.g., Intro to Trees">
+                                </div>
+                                 <button id="generate-ai-content-btn" type="button" class="w-full bg-gradient-to-r from-orange-400 to-pink-500 hover:from-orange-500 hover:to-pink-600 text-white font-bold py-2 px-4 rounded-lg flex items-center justify-center space-x-2">
+                                    <span>✨ Generate Summary</span>
+                                </button>
+                                 <div>
+                                    <label for="lecture-location-radius" class="block text-sm font-medium mb-1">Attendance Radius (meters)</label>
+                                    <input type="number" id="lecture-location-radius" value="100" required class="w-full px-3 py-2 border border-gray-300 rounded-lg dark:bg-gray-700 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                                 <button id="set-location-btn" type="button" class="w-full border-2 border-dashed border-gray-400 dark:border-gray-500 text-gray-500 dark:text-gray-400 font-bold py-3 px-4 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors flex items-center justify-center space-x-2">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <span>Set Current Location for Lecture</span>
+                                </button>
+                                 <p id="lecture-location-display" class="text-xs text-center text-gray-500">Location not set.</p>
+                                <button type="submit" class="w-full bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white font-bold py-2 px-4 rounded-lg transition-colors">Create Lecture</button>
+                             </form>
+                        </div>
+                    </div>
+                    <!-- Right Column: View Student Attendance -->
+                    <div class="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold mb-4">My Lectures & Attendance</h3>
+                         <div id="faculty-lecture-list" class="space-y-4 max-h-[70vh] overflow-y-auto no-scrollbar">
+                           <p class="text-gray-500 text-center">You have not created any lectures.</p>
+                           <!-- Lecture Accordions will be injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modals and Overlays -->
+    <div id="loader-overlay" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="loader ease-linear rounded-full border-8 border-t-8 border-gray-200 h-32 w-32"></div>
+    </div>
+    <div id="message-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-sm text-center">
+            <div id="message-modal-icon" class="mx-auto mb-4 w-12 h-12 rounded-full flex items-center justify-center text-2xl text-white"></div>
+            <h3 id="message-modal-title" class="text-lg font-medium mb-2"></h3>
+            <p id="message-modal-text" class="text-sm text-gray-600 dark:text-gray-400 mb-4"></p>
+            <button id="message-modal-close-btn" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-lg">Close</button>
+        </div>
+    </div>
+    <div id="photo-capture-modal" class="hidden fixed inset-0 bg-black bg-opacity-80 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-lg text-center relative">
+            <button id="photo-modal-close-btn" class="absolute top-3 right-4 text-2xl text-gray-500 hover:text-gray-800 dark:hover:text-gray-200">&times;</button>
+            <h3 id="photo-modal-title" class="text-lg font-medium mb-4"></h3>
+            <div class="relative w-full aspect-video bg-gray-900 rounded-lg overflow-hidden">
+                <video id="video-feed" class="w-full h-full object-cover" autoplay playsinline></video>
+                <canvas id="photo-canvas" class="hidden"></canvas>
+            </div>
+             <img id="captured-photo-preview" src="" class="hidden mx-auto h-32 w-auto rounded-lg my-4">
+            <div class="mt-4 flex flex-col sm:flex-row justify-center items-center gap-4">
+                 <button id="capture-btn" class="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-6 rounded-lg flex items-center justify-center space-x-2"><i class="fas fa-camera"></i> <span>Capture</span></button>
+                 <button id="confirm-photo-btn" class="hidden w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg">Confirm Photo</button>
+                 <button id="retake-photo-btn" class="hidden w-full sm:w-auto bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg">Retake</button>
+            </div>
+        </div>
+    </div>
+    <div id="face-match-modal" class="hidden fixed inset-0 bg-black bg-opacity-80 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-8 w-full max-w-2xl text-center">
+            <h3 class="text-2xl font-bold mb-4">Face Verification</h3>
+            <p class="text-gray-500 mb-6">Comparing your live photo with your registered profile image.</p>
+            <div class="grid grid-cols-2 gap-4 items-center">
+                <div class="text-center">
+                    <h4 class="font-semibold mb-2">Registered Photo</h4>
+                    <img id="match-registered-photo" src="https://placehold.co/200x200/e2e8f0/333?text=Registered" class="w-40 h-40 object-cover rounded-full mx-auto shadow-lg border-4 border-gray-200 dark:border-gray-700">
+                </div>
+                <div class="text-center">
+                    <h4 class="font-semibold mb-2">Live Photo</h4>
+                    <img id="match-live-photo" src="https://placehold.co/200x200/e2e8f0/333?text=Live" class="w-40 h-40 object-cover rounded-full mx-auto shadow-lg border-4 border-gray-200 dark:border-gray-700">
+                </div>
+            </div>
+             <div id="face-match-status" class="mt-6 h-12 flex items-center justify-center">
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full">
+                    <div id="face-match-progress" class="bg-gradient-to-r from-teal-500 to-green-500 h-2.5 rounded-full progress-bar"></div>
+                </div>
+             </div>
+             <p id="face-match-text" class="text-teal-600 dark:text-teal-400 font-semibold mt-2">Verifying...</p>
+        </div>
+    </div>
+    <div id="confirm-delete-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-sm text-center">
+            <div class="mx-auto mb-4 w-12 h-12 rounded-full flex items-center justify-center text-2xl text-white bg-red-500">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="text-lg font-medium mb-2">Are you sure?</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">This will permanently delete the lecture and all associated attendance records. This action cannot be undone.</p>
+            <div class="flex justify-center gap-4">
+                <button id="cancel-delete-btn" class="bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 text-gray-800 dark:text-gray-200 font-bold py-2 px-4 rounded-lg">Cancel</button>
+                <button id="confirm-delete-btn" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gemini AI Modals -->
+    <div id="faculty-ai-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">✨ AI Generated Summary</h3>
+                <button id="faculty-ai-modal-close-btn" class="text-2xl text-gray-500 hover:text-gray-800 dark:hover:text-gray-200">&times;</button>
+            </div>
+            <div id="faculty-ai-content" class="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+                <!-- AI content will be injected here -->
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button id="save-ai-content-btn" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg">Save with Lecture</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="student-ai-modal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-4">
+                 <h3 class="text-xl font-bold">✨ Your Personal Advisor</h3>
+                <button id="student-ai-modal-close-btn" class="text-2xl text-gray-500 hover:text-gray-800 dark:hover:text-gray-200">&times;</button>
+            </div>
+            <div id="student-ai-content" class="prose dark:prose-invert max-w-none max-h-[60vh] overflow-y-auto pr-2">
+                <!-- AI content will be injected here -->
+            </div>
+             <div class="mt-6 flex justify-end">
+                <button id="student-ai-modal-ok-btn" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-6 rounded-lg">Got it!</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            onAuthStateChanged, 
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { 
+            getFirestore, 
+            doc, 
+            setDoc, 
+            getDoc,
+            addDoc,
+            collection,
+            query,
+            where,
+            getDocs,
+            Timestamp,
+            updateDoc,
+            deleteDoc
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        
+        // --- App State ---
+        let auth, db;
+        let currentUser = null;
+        let currentUserData = null;
+        let isCapturingForRegistration = false;
+        let capturedPhotoData = null;
+        let activeLectureForAttendance = null;
+        let temporaryAiContent = null; 
+        let lectureIdToDelete = null;
+
+        // --- Firebase Config (To be replaced by environment variable) ---
+        const firebaseConfig = {
+           apiKey: "AIzaSyBHp8zaysoCXqNiG2eQzpsWz-FD7ojLsGA",
+           authDomain: "smart-attendance-system-16f97.firebaseapp.com",
+           projectId: "smart-attendance-system-16f97",
+           storageBucket: "smart-attendance-system-16f97.firebasestorage.app",
+           messagingSenderId: "443649982185",
+           appId: "1:443649982185:web:a3eae7fe0568f904d9ba78"
+        };
+
+        // --- DOM Elements ---
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        const themeIcon = document.getElementById('theme-icon');
+        const appViews = {
+            auth: document.getElementById('auth-view'),
+            student: document.getElementById('student-view'),
+            faculty: document.getElementById('faculty-view'),
+        };
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // --- Initialization ---
+        function main() {
+            try {
+                const config = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : firebaseConfig;
+                if (!config.apiKey) {
+                    showModal('error', 'Firebase Not Configured', 'Please follow the setup instructions in README.md.');
+                    return;
+                }
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                setupEventListeners();
+                updateTheme(); // Call on initial load
+                checkAuthState();
+            } catch (error) {
+                console.error("Initialization Error:", error);
+                showModal('error', 'Initialization Failed', 'Could not initialize the application. Check the console for details.');
+            }
+        }
+        
+        // --- Gemini API ---
+        async function callGeminiAPI(prompt, retries = 3, delay = 1000) {
+            const apiKey = ""; // Canvas will provide this
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 1,
+                    topP: 1,
+                    maxOutputTokens: 256,
+                }
+            };
+            
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorBody = await response.json();
+                    console.error("API Error Response:", errorBody);
+                    if (response.status === 429 && retries > 0) { // Too Many Requests
+                        await new Promise(res => setTimeout(res, delay));
+                        return callGeminiAPI(prompt, retries - 1, delay * 2);
+                    }
+                    throw new Error(`API Error: ${errorBody.error?.message || response.statusText}`);
+                }
+                
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!text) {
+                    console.warn("API returned no text content:", result);
+                    throw new Error("No content received from API.");
+                }
+                
+                return text;
+
+            } catch (error) {
+                console.error("Gemini API call failed:", error);
+                throw error;
+            }
+        }
+
+
+        // --- Auth Management ---
+        function checkAuthState() {
+            onAuthStateChanged(auth, async (user) => {
+                showLoader(true);
+                if (user) {
+                    currentUser = user;
+                    const userDoc = await getDoc(doc(db, "users", user.uid));
+                    if (userDoc.exists()) {
+                        currentUserData = userDoc.data();
+                        navigateToRoleView(currentUserData.role);
+                        logoutBtn.classList.remove('hidden');
+                    } else {
+                        await signOut(auth);
+                    }
+                } else {
+                    currentUser = null;
+                    currentUserData = null;
+                    navigateToView('auth');
+                    logoutBtn.classList.add('hidden');
+                }
+                showLoader(false);
+            });
+        }
+        
+        // --- UI Navigation & Control ---
+        function navigateToView(viewName) {
+            Object.values(appViews).forEach(view => view.classList.add('hidden'));
+            if (appViews[viewName]) {
+                appViews[viewName].classList.remove('hidden');
+            }
+        }
+
+        function navigateToRoleView(role) {
+            navigateToView(role);
+            if (role === 'student') loadStudentDashboard();
+            if (role === 'faculty') loadFacultyDashboard();
+        }
+
+        function showLoader(show) {
+            document.getElementById('loader-overlay').classList.toggle('hidden', !show);
+        }
+
+        function showModal(type, title, text) {
+            const modal = document.getElementById('message-modal');
+            const iconEl = document.getElementById('message-modal-icon');
+            const titleEl = document.getElementById('message-modal-title');
+            const textEl = document.getElementById('message-modal-text');
+            
+            titleEl.textContent = title;
+            textEl.textContent = text;
+            
+            iconEl.className = 'mx-auto mb-4 w-12 h-12 rounded-full flex items-center justify-center text-2xl text-white';
+            if (type === 'success') {
+                iconEl.classList.add('bg-green-500');
+                iconEl.innerHTML = '<i class="fas fa-check"></i>';
+            } else if (type === 'error') {
+                iconEl.classList.add('bg-red-500');
+                iconEl.innerHTML = '<i class="fas fa-times"></i>';
+            } else {
+                iconEl.classList.add('bg-blue-500');
+                iconEl.innerHTML = '<i class="fas fa-info"></i>';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        // --- Event Listeners Setup ---
+        function setupEventListeners() {
+            // Theme
+            themeToggleBtn.addEventListener('click', () => {
+                // Toggle the 'dark' class on the html element
+                document.documentElement.classList.toggle('dark');
+                
+                // Check if 'dark' class is present and update localStorage and icon
+                if (document.documentElement.classList.contains('dark')) {
+                    localStorage.setItem('theme', 'dark');
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                }
+            });
+
+
+            // Auth
+            document.getElementById('auth-toggle-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                const isLogin = loginForm.classList.contains('hidden');
+                loginForm.classList.toggle('hidden');
+                registerForm.classList.toggle('hidden');
+                document.getElementById('auth-title').textContent = isLogin ? 'Login' : 'Register';
+                document.getElementById('auth-toggle-link').textContent = isLogin ? "Don't have an account? Register" : "Already have an account? Login";
+            });
+
+            loginForm.addEventListener('submit', handleLogin);
+            registerForm.addEventListener('submit', handleRegister);
+            logoutBtn.addEventListener('click', () => signOut(auth));
+
+            document.getElementById('register-role').addEventListener('change', (e) => {
+                const isStudent = e.target.value === 'student';
+                document.getElementById('register-photo-div').classList.toggle('hidden', !isStudent);
+                document.getElementById('student-details-div').classList.toggle('hidden', !isStudent);
+            });
+
+            // Modals
+            document.getElementById('message-modal-close-btn').addEventListener('click', () => document.getElementById('message-modal').classList.add('hidden'));
+            document.getElementById('photo-modal-close-btn').addEventListener('click', closePhotoModal);
+            document.getElementById('faculty-ai-modal-close-btn').addEventListener('click', () => document.getElementById('faculty-ai-modal').classList.add('hidden'));
+            document.getElementById('student-ai-modal-close-btn').addEventListener('click', () => document.getElementById('student-ai-modal').classList.add('hidden'));
+            document.getElementById('student-ai-modal-ok-btn').addEventListener('click', () => document.getElementById('student-ai-modal').classList.add('hidden'));
+            document.getElementById('cancel-delete-btn').addEventListener('click', () => document.getElementById('confirm-delete-modal').classList.add('hidden'));
+            document.getElementById('confirm-delete-btn').addEventListener('click', executeDeleteLecture);
+            
+            // Photo Capture
+            document.getElementById('capture-register-photo-btn').addEventListener('click', () => {
+                isCapturingForRegistration = true;
+                openPhotoModal('Capture Registration Photo');
+            });
+            document.getElementById('capture-btn').addEventListener('click', takePhoto);
+            document.getElementById('confirm-photo-btn').addEventListener('click', confirmPhoto);
+            document.getElementById('retake-photo-btn').addEventListener('click', retakePhoto);
+
+            // Student
+            document.getElementById('mark-attendance-btn').addEventListener('click', prepareToMarkAttendance);
+
+            // Faculty
+            document.getElementById('create-lecture-form').addEventListener('submit', handleCreateLecture);
+            document.getElementById('set-location-btn').addEventListener('click', setLectureLocation);
+            document.getElementById('generate-ai-content-btn').addEventListener('click', handleGenerateAiContent);
+            document.getElementById('save-ai-content-btn').addEventListener('click', () => {
+                showModal('info', 'Content Saved', 'The AI-generated summary will be saved when you create the lecture.');
+                document.getElementById('faculty-ai-modal').classList.add('hidden');
+            });
+        }
+        
+        // --- Handlers ---
+        async function handleLogin(e) { e.preventDefault(); const email = document.getElementById('login-email').value; const password = document.getElementById('login-password').value; showLoader(true); try { await signInWithEmailAndPassword(auth, email, password); } catch (error) { showModal('error', 'Login Failed', error.message); } finally { showLoader(false); } }
+        async function handleRegister(e) { e.preventDefault(); const role = document.getElementById('register-role').value; if (role === 'student' && !capturedPhotoData) { showModal('error', 'Registration Error', 'Please capture a registration photo.'); return; } const name = document.getElementById('register-name').value; const email = document.getElementById('register-email').value; const password = document.getElementById('register-password').value; showLoader(true); try { const userCredential = await createUserWithEmailAndPassword(auth, email, password); const user = userCredential.user; const userData = { name, email, role }; if(role === 'student'){ userData.registrationPhoto = capturedPhotoData; userData.course = document.getElementById('register-course').value; userData.semester = document.getElementById('register-semester').value; } await setDoc(doc(db, "users", user.uid), userData); showModal('success', 'Registration Successful', 'You can now log in.'); loginForm.classList.remove('hidden'); registerForm.classList.add('hidden'); document.getElementById('auth-title').textContent = 'Login'; document.getElementById('auth-toggle-link').textContent = "Don't have an account? Register"; registerForm.reset(); document.getElementById('register-photo-preview').classList.add('hidden'); capturedPhotoData = null; } catch (error) { showModal('error', 'Registration Failed', error.message); } finally { showLoader(false); } }
+        
+        function updateTheme() { 
+            if (document.documentElement.classList.contains('dark')) { 
+                themeIcon.classList.remove('fa-sun'); 
+                themeIcon.classList.add('fa-moon'); 
+            } else { 
+                themeIcon.classList.remove('fa-moon'); 
+                themeIcon.classList.add('fa-sun'); 
+            } 
+        }
+
+        async function openPhotoModal(title) { const modal = document.getElementById('photo-capture-modal'); const video = document.getElementById('video-feed'); modal.querySelector('h3').textContent = title; modal.classList.remove('hidden'); try { const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }); video.srcObject = stream; document.getElementById('capture-btn').classList.remove('hidden'); document.getElementById('confirm-photo-btn').classList.add('hidden'); document.getElementById('retake-photo-btn').classList.add('hidden'); document.getElementById('captured-photo-preview').classList.add('hidden'); video.classList.remove('hidden'); } catch (err) { console.error("Camera Error:", err); showModal('error', 'Camera Error', 'Could not access camera. Please grant permission.'); closePhotoModal(); } }
+        
+        function closePhotoModal() {
+            const video = document.getElementById('video-feed');
+            if (video.srcObject) { video.srcObject.getTracks().forEach(track => track.stop()); }
+            video.srcObject = null;
+            document.getElementById('photo-capture-modal').classList.add('hidden');
+            if (!isCapturingForRegistration) { capturedPhotoData = null; }
+        }
+
+        function takePhoto() { const video = document.getElementById('video-feed'); const canvas = document.getElementById('photo-canvas'); const context = canvas.getContext('2d'); canvas.width = video.videoWidth; canvas.height = video.videoHeight; context.drawImage(video, 0, 0, canvas.width, canvas.height); const dataUrl = canvas.toDataURL('image/jpeg'); capturedPhotoData = dataUrl; const preview = document.getElementById('captured-photo-preview'); preview.src = dataUrl; preview.classList.remove('hidden'); video.classList.add('hidden'); document.getElementById('capture-btn').classList.add('hidden'); document.getElementById('confirm-photo-btn').classList.remove('hidden'); document.getElementById('retake-photo-btn').classList.remove('hidden'); }
+        
+        function confirmPhoto() {
+            if (isCapturingForRegistration) {
+                document.getElementById('register-photo-preview').src = capturedPhotoData;
+                document.getElementById('register-photo-preview').classList.remove('hidden');
+                closePhotoModal();
+            } else {
+                closePhotoModal();
+                simulateFaceMatchAndMark();
+            }
+        }
+
+        function retakePhoto() { capturedPhotoData = null; document.getElementById('video-feed').classList.remove('hidden'); document.getElementById('captured-photo-preview').classList.add('hidden'); document.getElementById('capture-btn').classList.remove('hidden'); document.getElementById('confirm-photo-btn').classList.add('hidden'); document.getElementById('retake-photo-btn').classList.add('hidden'); }
+        function getDistanceFromLatLonInM(lat1, lon1, lat2, lon2) { const R = 6371e3; const φ1 = lat1 * Math.PI / 180; const φ2 = lat2 * Math.PI / 180; const Δφ = (lat2 - lat1) * Math.PI / 180; const Δλ = (lon2 - lon1) * Math.PI / 180; const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) + Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2); const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); return R * c; }
+
+        // --- STUDENT LOGIC ---
+        async function loadStudentDashboard() {
+            showLoader(true);
+            try {
+                const lecturesRef = collection(db, "lectures");
+                const q = query(lecturesRef, 
+                    where("active", "==", true),
+                    where("course", "==", currentUserData.course),
+                    where("semester", "==", parseInt(currentUserData.semester))
+                );
+                const querySnapshot = await getDocs(q);
+                
+                const selectEl = document.getElementById('student-course-select');
+                selectEl.innerHTML = '<option value="">Select an active lecture</option>';
+                querySnapshot.forEach(doc => {
+                    const lecture = doc.data();
+                    const option = document.createElement('option');
+                    option.value = doc.id;
+                    option.textContent = `${lecture.name} - ${lecture.date} at ${lecture.time}`;
+                    option.dataset.lat = lecture.location.latitude;
+                    option.dataset.lon = lecture.location.longitude;
+                    option.dataset.radius = lecture.radius;
+                    selectEl.appendChild(option);
+                });
+
+                selectEl.addEventListener('change', checkStudentLocationForLecture);
+                await updateStudentAttendanceStats();
+            } catch(error) {
+                console.error("Error loading student dashboard:", error);
+                showModal('error', 'Dashboard Error', 'Could not load your dashboard data.');
+            } finally {
+                showLoader(false);
+            }
+        }
+        
+        function checkStudentLocationForLecture() { const selectEl = document.getElementById('student-course-select'); const selectedOption = selectEl.options[selectEl.selectedIndex]; const locationStatusEl = document.getElementById('location-status'); const markBtn = document.getElementById('mark-attendance-btn'); if (!selectedOption.value) { locationStatusEl.textContent = ''; locationStatusEl.className = 'text-sm p-3 rounded-lg text-center'; markBtn.disabled = true; return; } const lectureLat = parseFloat(selectedOption.dataset.lat); const lectureLon = parseFloat(selectedOption.dataset.lon); const radius = parseInt(selectedOption.dataset.radius); locationStatusEl.textContent = 'Getting your location...'; locationStatusEl.className = 'text-sm p-3 rounded-lg text-center bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200'; markBtn.disabled = true; navigator.geolocation.getCurrentPosition( (position) => { const userLat = position.coords.latitude; const userLon = position.coords.longitude; const distance = getDistanceFromLatLonInM(lectureLat, lectureLon, userLat, userLon); if (distance <= radius) { locationStatusEl.textContent = `You are in range (${Math.round(distance)}m). You can mark attendance.`; locationStatusEl.className = 'text-sm p-3 rounded-lg text-center bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'; markBtn.disabled = false; } else { locationStatusEl.textContent = `Out of range. You are ${Math.round(distance)}m away. Required: ${radius}m.`; locationStatusEl.className = 'text-sm p-3 rounded-lg text-center bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'; markBtn.disabled = true; } }, (error) => { locationStatusEl.textContent = 'Could not get location. Please enable location services.'; locationStatusEl.className = 'text-sm p-3 rounded-lg text-center bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'; markBtn.disabled = true; } ); }
+        async function prepareToMarkAttendance() { const selectEl = document.getElementById('student-course-select'); const lectureId = selectEl.value; if(!lectureId) return; const attendanceRef = collection(db, "attendance"); const q = query(attendanceRef, where("studentId", "==", currentUser.uid), where("lectureId", "==", lectureId)); const querySnapshot = await getDocs(q); if (!querySnapshot.empty) { showModal('info', 'Already Marked', 'You have already marked your attendance for this lecture.'); return; } activeLectureForAttendance = lectureId; isCapturingForRegistration = false; openPhotoModal('Capture Photo for Attendance'); }
+        
+        async function simulateFaceMatchAndMark() {
+            const modal = document.getElementById('face-match-modal');
+            modal.classList.remove('hidden');
+            
+            document.getElementById('match-registered-photo').src = currentUserData.registrationPhoto;
+            document.getElementById('match-live-photo').src = capturedPhotoData;
+            const progressEl = document.getElementById('face-match-progress');
+            const textEl = document.getElementById('face-match-text');
+            progressEl.style.width = '0%';
+            
+            setTimeout(() => { progressEl.classList.add('progress-bar'); }, 100);
+
+            setTimeout(async () => {
+                const isMatch = true; 
+
+                if(isMatch) {
+                    textEl.textContent = 'Match Successful!';
+                    textEl.className = 'font-semibold mt-2 text-green-500';
+                    try {
+                        await addDoc(collection(db, "attendance"), { studentId: currentUser.uid, studentName: currentUserData.name, lectureId: activeLectureForAttendance, timestamp: Timestamp.now(), livePhoto: capturedPhotoData });
+                        setTimeout(() => { modal.classList.add('hidden'); showModal('success', 'Attendance Marked!', 'Your attendance has been recorded successfully.'); updateStudentAttendanceStats(); }, 1000);
+                    } catch (error) {
+                        modal.classList.add('hidden');
+                        showModal('error', 'Error', 'Failed to save attendance record.');
+                    }
+                } else {
+                    textEl.textContent = 'Face Mismatch!';
+                    textEl.className = 'font-semibold mt-2 text-red-500';
+                    setTimeout(() => modal.classList.add('hidden'), 2000);
+                }
+                capturedPhotoData = null;
+                progressEl.classList.remove('progress-bar');
+            }, 2100);
+        }
+
+        async function updateStudentAttendanceStats() {
+            const attendanceRef = collection(db, "attendance");
+            const q = query(attendanceRef, where("studentId", "==", currentUser.uid));
+            const attendanceSnapshot = await getDocs(q);
+            const attendedLectureIds = attendanceSnapshot.docs.map(doc => doc.data().lectureId);
+
+            const lecturesSnapshot = await getDocs(query(collection(db, "lectures"), where("course", "==", currentUserData.course), where("semester", "==", parseInt(currentUserData.semester))));
+            const allLectures = lecturesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            
+            // Overall stats
+            const totalLectures = allLectures.length;
+            const attendedCount = attendedLectureIds.length;
+            const overallPercentage = totalLectures > 0 ? Math.round((attendedCount / totalLectures) * 100) : 0;
+            
+            document.getElementById('student-overall-percentage').textContent = `${overallPercentage}%`;
+            document.getElementById('student-progress-circle').setAttribute('stroke-dasharray', `${overallPercentage}, 100`);
+            document.getElementById('student-attended-lectures').textContent = attendedCount;
+            document.getElementById('student-total-lectures').textContent = totalLectures;
+
+            // Subject-wise stats
+            const subjectStats = {};
+            allLectures.forEach(lec => {
+                const subjectKey = `${lec.name}`;
+                if (!subjectStats[subjectKey]) {
+                    subjectStats[subjectKey] = { name: lec.name, total: 0, attended: 0, facultyName: lec.facultyName };
+                }
+                subjectStats[subjectKey].total++;
+                if (attendedLectureIds.includes(lec.id)) {
+                    subjectStats[subjectKey].attended++;
+                }
+            });
+
+            const listEl = document.getElementById('student-subject-attendance-list');
+            listEl.innerHTML = '';
+            if (Object.keys(subjectStats).length === 0) {
+                 listEl.innerHTML = '<p class="text-gray-500 text-center">No subjects found for your course.</p>';
+                 return;
+            }
+
+            for (const key in subjectStats) {
+                const stats = subjectStats[key];
+                const percentage = stats.total > 0 ? Math.round((stats.attended / stats.total) * 100) : 0;
+                
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-lg border dark:border-gray-700 flex items-center justify-between';
+                
+                let geminiButton = '';
+                if (percentage < 75 && percentage > 0) {
+                    geminiButton = `<button data-subject="${stats.name}" data-percentage="${percentage}" class="get-ai-feedback-btn text-sm bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-semibold py-1 px-3 rounded-full hover:opacity-90">✨ Get Advisor</button>`;
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <p class="font-bold">${stats.name}</p>
+                        <div class="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2.5 mt-2">
+                            <div class="bg-gradient-to-r from-teal-500 to-green-500 h-2.5 rounded-full" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl font-bold">${percentage}%</p>
+                        <p class="text-xs text-gray-500">${stats.attended}/${stats.total} lectures</p>
+                        ${geminiButton}
+                    </div>
+                `;
+                listEl.appendChild(card);
+            }
+            
+            document.querySelectorAll('.get-ai-feedback-btn').forEach(btn => {
+                btn.addEventListener('click', handleGetStudentAiFeedback);
+            });
+        }
+        
+        async function handleGetStudentAiFeedback(e) {
+            const subject = e.currentTarget.dataset.subject;
+            const percentage = e.currentTarget.dataset.percentage;
+            
+            const modal = document.getElementById('student-ai-modal');
+            const contentEl = document.getElementById('student-ai-content');
+            
+            contentEl.innerHTML = '<div class="flex items-center justify-center space-x-2 text-gray-500"><i class="fas fa-spinner fa-spin"></i><span>Your advisor is thinking...</span></div>';
+            modal.classList.remove('hidden');
+
+            const prompt = `Act as a supportive and friendly academic advisor. A college student has low attendance (${percentage}%) in their "${subject}" course. Provide a response with three distinct sections: 1.  An encouraging message (2-3 sentences) about why attendance is important and that it's possible to catch up. 2.  A section titled "Actionable Study Tips" with 3 distinct, practical tips for the student to get back on track. 3.  A section titled "Email to Your Professor" containing a polite, professional email template (under 150 words) that the student can use to ask for help. Use placeholders like [Your Name] and [Professor's Name]. Format the output with clear headings for each section.`;
+
+            try {
+                const response = await callGeminiAPI(prompt);
+                const formattedResponse = response.replace(/### (.*)/g, '<h3 class="font-bold mt-4 mb-2">$1</h3>').replace(/## (.*)/g, '<h2 class="font-bold text-lg mt-4 mb-2">$1</h2>').replace(/\* \*(.*?)\* \*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+                contentEl.innerHTML = formattedResponse;
+            } catch (error) {
+                contentEl.innerHTML = '<p class="text-red-500">Sorry, the AI advisor is unavailable right now. Please try again later.</p>';
+            }
+        }
+
+
+        // --- FACULTY LOGIC ---
+        let currentLectureLocation = null;
+        async function loadFacultyDashboard() { 
+            showLoader(true); 
+            const listEl = document.getElementById('faculty-lecture-list'); 
+            try { 
+                const lecturesRef = collection(db, 'lectures'); 
+                const q = query(lecturesRef, where('facultyId', '==', currentUser.uid)); 
+                const querySnapshot = await getDocs(q); 
+                if (querySnapshot.empty) { 
+                    listEl.innerHTML = '<p class="text-gray-500 text-center">You have not created any lectures.</p>'; 
+                    return; 
+                } 
+                listEl.innerHTML = ''; 
+                for (const docSnap of querySnapshot.docs) { 
+                    const lecture = docSnap.data(); 
+                    const lectureId = docSnap.id;
+                    const attendanceRef = collection(db, "attendance"); 
+                    const qAttendance = query(attendanceRef, where("lectureId", "==", lectureId)); 
+                    const attendanceSnapshot = await getDocs(qAttendance); 
+                    const attendanceCount = attendanceSnapshot.size; 
+                    const accordion = document.createElement('div'); 
+                    accordion.className = 'border border-gray-200 dark:border-gray-700 rounded-lg'; 
+                    let aiContentHtml = ''; 
+                    if (lecture.aiSummary) { 
+                        aiContentHtml = `<div class="mt-4 pt-4 border-t dark:border-gray-600"><h4 class="font-bold mb-2">✨ AI Generated Summary</h4><p class="text-sm italic">${lecture.aiSummary}</p></div>`; 
+                    } 
+                    const lectureTime = lecture.time || 'N/A'; 
+                    accordion.innerHTML = `
+                        <div class="w-full flex justify-between items-center p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700">
+                            <button class="flex-grow text-left lecture-toggle-btn">
+                                <div>
+                                    <p class="font-bold">${lecture.name} <span class="font-normal text-sm">(${lecture.course} - Sem ${lecture.semester})</span></p>
+                                    <p class="text-sm text-gray-500">Date: ${lecture.date} | Time: ${lectureTime} | Attendees: ${attendanceCount}</p>
+                                </div>
+                            </button>
+                            <div class="flex items-center">
+                                <button class="delete-lecture-btn p-2 text-red-500 hover:text-red-700" data-lecture-id="${lectureId}">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                                <i class="fas fa-chevron-down ml-4 lecture-toggle-icon"></i>
+                            </div>
+                        </div>
+                        <div class="attendance-details-content p-4 border-t border-gray-200 dark:border-gray-700 hidden">
+                            ${aiContentHtml}
+                        </div>`; 
+                    listEl.appendChild(accordion); 
+
+                    accordion.querySelector('.lecture-toggle-btn').addEventListener('click', async (e) => {
+                         toggleAccordion(e.currentTarget, lectureId);
+                    });
+                    accordion.querySelector('.delete-lecture-btn').addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        promptDeleteLecture(lectureId);
+                    });
+                }; 
+            } catch(error) { 
+                console.error("Error loading faculty dashboard:", error); 
+                listEl.innerHTML = '<p class="text-red-500 text-center">Failed to load lecture data.</p>'; 
+            } finally { 
+                showLoader(false); 
+            } 
+        }
+        
+        async function toggleAccordion(button, lectureId) {
+            const accordion = button.closest('.border');
+            const content = accordion.querySelector('.attendance-details-content');
+            const icon = accordion.querySelector('.lecture-toggle-icon');
+            const alreadyLoaded = content.dataset.loaded === 'true';
+
+            content.classList.toggle('hidden');
+            icon.classList.toggle('fa-chevron-up');
+            icon.classList.toggle('fa-chevron-down');
+
+            if (!content.classList.contains('hidden') && !alreadyLoaded) {
+                const attendanceListEl = document.createElement('div');
+                content.prepend(attendanceListEl);
+                attendanceListEl.innerHTML = '<p>Loading attendance...</p>';
+                const attSnapshot = await getDocs(query(collection(db, "attendance"), where("lectureId", "==", lectureId)));
+                if (attSnapshot.empty) {
+                    attendanceListEl.innerHTML = '<p>No students have marked attendance yet.</p>';
+                } else {
+                    attendanceListEl.innerHTML = '';
+                    attSnapshot.forEach(attDoc => {
+                        const attendanceData = attDoc.data();
+                        const studentEl = document.createElement('div');
+                        studentEl.className = 'flex items-center justify-between p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded';
+                        studentEl.innerHTML = `<span>${attendanceData.studentName}</span><span class="text-xs text-gray-500">${new Date(attendanceData.timestamp.seconds * 1000).toLocaleString()}</span>`;
+                        attendanceListEl.appendChild(studentEl);
+                    });
+                }
+                content.dataset.loaded = 'true';
+            }
+        }
+        
+        function promptDeleteLecture(lectureId) {
+            lectureIdToDelete = lectureId;
+            document.getElementById('confirm-delete-modal').classList.remove('hidden');
+        }
+        
+        async function executeDeleteLecture() {
+            if (!lectureIdToDelete) return;
+            document.getElementById('confirm-delete-modal').classList.add('hidden');
+            showLoader(true);
+            try {
+                // Delete all attendance records for the lecture
+                const attendanceQuery = query(collection(db, "attendance"), where("lectureId", "==", lectureIdToDelete));
+                const attendanceSnapshot = await getDocs(attendanceQuery);
+                for (const docSnap of attendanceSnapshot.docs) {
+                    await deleteDoc(doc(db, "attendance", docSnap.id));
+                }
+                // Delete the lecture itself
+                await deleteDoc(doc(db, "lectures", lectureIdToDelete));
+                showModal('success', 'Deleted', 'Lecture and all associated attendance have been deleted.');
+                lectureIdToDelete = null;
+                loadFacultyDashboard();
+            } catch (error) {
+                console.error("Error deleting lecture:", error);
+                showModal('error', 'Delete Failed', 'Could not delete the lecture. Please try again.');
+            } finally {
+                showLoader(false);
+            }
+        }
+        
+        function setLectureLocation() { const btn = document.getElementById('set-location-btn'); const display = document.getElementById('lecture-location-display'); btn.disabled = true; display.textContent = 'Getting your current location...'; navigator.geolocation.getCurrentPosition( (position) => { currentLectureLocation = { latitude: position.coords.latitude, longitude: position.coords.longitude }; display.textContent = `Location Set: ${currentLectureLocation.latitude.toFixed(4)}, ${currentLectureLocation.longitude.toFixed(4)}`; btn.disabled = false; }, (error) => { display.textContent = 'Failed to get location. Please enable it.'; btn.disabled = false; currentLectureLocation = null; } ); }
+        
+        async function handleGenerateAiContent() {
+            const topic = document.getElementById('lecture-topic').value;
+            if (!topic) { showModal('error', 'Missing Topic', 'Please enter a lecture topic to generate content.'); return; }
+            
+            const modal = document.getElementById('faculty-ai-modal');
+            const contentEl = document.getElementById('faculty-ai-content');
+            contentEl.innerHTML = '<div class="flex items-center justify-center space-x-2 text-gray-500"><i class="fas fa-spinner fa-spin"></i><span>Generating summary with Gemini...</span></div>';
+            modal.classList.remove('hidden');
+
+            const prompt = `As an academic assistant, create a concise one-paragraph summary for a college lecture on the topic: "${topic}". The summary should cover the key concepts and be easy for students to understand.`;
+            
+            try {
+                const result = await callGeminiAPI(prompt);
+                temporaryAiContent = result;
+                contentEl.innerHTML = `<h4 class="font-bold text-lg">Summary</h4><p class="italic text-gray-600 dark:text-gray-400">${result}</p>`;
+            } catch (error) {
+                contentEl.innerHTML = `<p class="text-red-500">Failed to generate content. The AI might be busy. Please try again. Error: ${error.message}</p>`;
+                temporaryAiContent = null;
+            }
+        }
+
+        async function handleCreateLecture(e) {
+            e.preventDefault();
+            if (!currentLectureLocation) { showModal('error', 'Location Missing', 'Please set a location for the lecture.'); return; }
+            const name = document.getElementById('lecture-name').value;
+            const radius = document.getElementById('lecture-location-radius').value;
+            const topic = document.getElementById('lecture-topic').value;
+            const course = document.getElementById('lecture-course').value;
+            const semester = document.getElementById('lecture-semester').value;
+            const date = document.getElementById('lecture-date').value;
+            const time = document.getElementById('lecture-time').value;
+
+            showLoader(true);
+            try {
+                const lectureData = { name, topic, radius: parseInt(radius), location: currentLectureLocation, facultyId: currentUser.uid, facultyName: currentUserData.name, createdAt: Timestamp.now(), active: true, course, semester: parseInt(semester), date, time };
+                if (temporaryAiContent) { lectureData.aiSummary = temporaryAiContent; }
+                await addDoc(collection(db, "lectures"), lectureData);
+                showModal('success', 'Lecture Created', 'The new lecture is now active.');
+                e.target.reset();
+                document.getElementById('lecture-location-display').textContent = 'Location not set.';
+                currentLectureLocation = null;
+                temporaryAiContent = null;
+                loadFacultyDashboard();
+            } catch (error) {
+                showModal('error', 'Creation Failed', error.message);
+            } finally {
+                showLoader(false);
+            }
+        }
+
+        // --- Run App ---
+        document.addEventListener('DOMContentLoaded', main);
+
+    </script>
+</body>
+</html>
+
